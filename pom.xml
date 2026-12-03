@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.6</version>
+        <relativePath/>
+    </parent>
+    <groupId>pe.edu.utp</groupId>
+    <artifactId>vetcuida</artifactId>
+    <version>1.0.0</version>
+    <name>VetCuida</name>
+    <description>Sistema de escritorio para la clínica veterinaria VetCuida (Java Swing con formularios de IntelliJ + Spring Boot)</description>
+    <properties>
+        <java.version>21</java.version>
+        <jacoco.version>0.8.15</jacoco.version>
+        <!-- Runtime de los formularios de IntelliJ (GridLayoutManager, GridConstraints, Spacer).
+             Compilado para Java 8, así que funciona con el JDK 21 del proyecto. -->
+        <intellij.forms.version>252.28539.108</intellij.forms.version>
+    </properties>
+    <repositories>
+        <!-- JetBrains publica java-gui-forms-rt en su propio repositorio, no en Maven Central. -->
+        <repository>
+            <id>intellij-releases</id>
+            <name>IntelliJ Releases</name>
+            <url>https://www.jetbrains.com/intellij-repository/releases</url>
+        </repository>
+    </repositories>
+    <dependencies>
+        <!-- Núcleo de Spring Boot: inyección de dependencias y configuración. La interfaz gráfica es
+             Java Swing, que viene con el JDK. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+        <!-- Clases que usa el código generado por el diseñador de formularios de IntelliJ
+             ("Generate GUI into: Java source code"). Se necesitan al compilar y al ejecutar,
+             por eso van con el alcance por defecto (compile) y quedan dentro del JAR. -->
+        <dependency>
+            <groupId>com.jetbrains.intellij.java</groupId>
+            <artifactId>java-gui-forms-rt</artifactId>
+            <version>${intellij.forms.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <finalName>vetcuida</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!-- Las pruebas de las pantallas crean componentes Swing sin abrir ventanas. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <java.awt.headless>true</java.awt.headless>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <!-- Javadoc: la etiqueta @noinspection que escribe IntelliJ en los métodos generados
+                 de los formularios no es de Javadoc; se declara para que no se tome como error. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <tags>
+                        <tag>
+                            <name>noinspection</name>
+                            <placement>X</placement>
+                        </tag>
+                    </tags>
+                </configuration>
+            </plugin>
+            <!-- Cobertura de código: "mvnw test" genera target/site/jacoco/index.html -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>preparar-agente</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>reporte</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Revisión de calidad (antipatrones). No se ejecuta con "mvnw test": se llama a mano.
+                 Checkstyle: mvnw checkstyle:checkstyle  -> target/site/checkstyle.html
+                 PMD:        mvnw pmd:pmd                -> target/site/pmd.html -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <configLocation>config/checkstyle.xml</configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <failOnViolation>false</failOnViolation>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>13.0.0</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>3.28.0</version>
+                <configuration>
+                    <failOnViolation>false</failOnViolation>
+                    <printFailingErrors>true</printFailingErrors>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
